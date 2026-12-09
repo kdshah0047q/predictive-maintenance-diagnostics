@@ -42,26 +42,35 @@ st.markdown(
 )
 
 # --- Sidebar: Endpoint Configuration & Quick Presets ---
+saved_url = st.secrets.get("SCORING_URL", "")
+saved_key = st.secrets.get("IAM_API_KEY", "")
+
 with st.sidebar:
     st.header("🔌 Model Endpoint Settings")
     mode = st.radio(
         "Inference Mode",
         ["Live Cloud REST API", "Local Physics-Informed Fallback"],
-        help="Use Live Cloud REST API with your deployed scoring URL and API key.",
+        help="Auto-uses saved cloud credentials when configured in Streamlit Secrets.",
     )
 
-    api_key = ""
-    scoring_url = ""
     if mode == "Live Cloud REST API":
-        scoring_url = st.text_input(
-            "Scoring Endpoint URL",
-            placeholder="https://us-south.ml.cloud.ibm.com/ml/v4/deployments/.../predictions?version=2021-05-01",
-        )
-        api_key = st.text_input(
-            "Cloud IAM API Key",
-            type="password",
-            placeholder="Paste your IAM API key here",
-        )
+        if saved_url and saved_key:
+            scoring_url = saved_url
+            api_key = saved_key
+            st.success("✅ Cloud endpoint & API key loaded from Secrets")
+        else:
+            scoring_url = st.text_input(
+                "Scoring Endpoint URL",
+                placeholder="https://us-south.ml.cloud.ibm.com/ml/v4/deployments/.../predictions?version=2021-05-01",
+            )
+            api_key = st.text_input(
+                "Cloud IAM API Key",
+                type="password",
+                placeholder="Paste your IAM API key here",
+            )
+    else:
+        scoring_url = ""
+        api_key = ""
 
     st.divider()
     st.subheader("🧪 Quick Test Scenarios")
